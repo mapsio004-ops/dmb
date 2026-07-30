@@ -1887,7 +1887,7 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         window.currentPerfumeBasePrice = volumePrices[0].price * firstTypeMultiplier;
 
         const options = volumePrices.map(vp =>
-            `<option value="${vp.volume}">${vp.volume} – ${Number(vp.price * firstTypeMultiplier).toLocaleString()} ${t('da')}</option>`
+            `<option value="${vp.volume}">${vp.volume}</option>`
         ).join('');
 
         volumeSelectorHTML = `
