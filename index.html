@@ -1546,7 +1546,7 @@
                 wishlist: 'المفضلة', cart: 'السلة', checkout: 'إتمام الشراء', admin: 'الإدارة',
                 shopByCategory: 'تسوق حسب الفئة', featuredProducts: 'منتجات مميزة',
                 ourStores: 'متاجرنا', exploreCollection: 'تصفح مجموعتنا',
-                addToCart: 'أضف إلى السلة', soldOut: 'نفذت الكمية', inStock: 'متوفر',
+                addToCart: 'اطلع على التفاصيل', soldOut: 'نفذت الكمية', inStock: 'متوفر',
                 onlyLeft: 'متبقي', noFeatured: 'لا توجد منتجات مميزة بعد.', from: 'من',
                 da: 'د.ج', chooseVolume: 'اختر الحجم', selectType: 'النوع', qty: 'الكمية',
                 fullName: 'الاسم الكامل', phone: 'رقم الهاتف', deliveryMethod: 'طريقة التوصيل',
@@ -1570,7 +1570,7 @@
                 wishlist: 'Favoris', cart: 'Panier', checkout: 'Commander', admin: 'Admin',
                 shopByCategory: 'Acheter par catégorie', featuredProducts: 'Produits en vedette',
                 ourStores: 'Nos boutiques', exploreCollection: 'Découvrez notre collection',
-                addToCart: 'Ajouter au panier', soldOut: 'Épuisé', inStock: 'En stock',
+                addToCart: 'Voir les détails', soldOut: 'Épuisé', inStock: 'En stock',
                 onlyLeft: 'Seulement', noFeatured: 'Aucun produit en vedette.', from: 'À partir de',
                 da: 'DA', chooseVolume: 'Choisir le volume', selectType: 'Type', qty: 'Qté',
                 fullName: 'Nom complet', phone: 'Téléphone', deliveryMethod: 'Méthode de livraison',
@@ -1773,7 +1773,7 @@
         <span class="name">${p.name}</span>
         <div class="price-row">${priceHTML}</div>
         <span class="stock ${stockClass}">${stockText}</span>
-        <button class="btn btn-accent btn-sm add-cart-btn" ${disabledAttr} style="${disabledStyle}" onclick="event.stopPropagation();addToCart(${p.id})">
+        <button class="btn btn-accent btn-sm add-cart-btn" ${disabledAttr} style="${disabledStyle}" onclick="navigate('product-detail','${p.id}')">
           ${p.stock == 0 ? t('soldOut') : t('addToCart')}
         </button>
       </div>
@@ -1788,7 +1788,7 @@
         <i data-lucide="map-pin" class="branch-icon icon-lg"></i>
         <h4>${b.name}</h4>
         <p>${b.address}</p>
-        <p style="font-size:0.78rem;"><i data-lucide="phone" class="icon-inline"></i> ${b.phone}</p>
+        
         <p style="font-size:0.73rem;color:var(--text-light);"><i data-lucide="clock" class="icon-inline"></i> ${b.workHours}</p>
     `;
                 if (b.map && b.map.trim() !== '') {
