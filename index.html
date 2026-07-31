@@ -1474,17 +1474,16 @@
         <a href="#watches" onclick="navigate('watches')" data-translate="watches">ساعات</a>
         <span>|</span>
         <div class="social-links">
-            <a href="https://www.instagram.com/dmbcosmetique/"><ion-icon name="logo-instagram"></ion-icon></a>
+            <a href="https://www.instagram.com/_dmb_parfumerie/"><ion-icon name="logo-instagram"></ion-icon></a>
             <a href="https://www.facebook.com/dmb.fragrance"><ion-icon name="logo-facebook"></ion-icon></a>
-            <ion-icon name="pin-outline"></ion-icon>
+            <a href="https://www.tiktok.com/@.dmb.parfumerie?_r=1&_t=ZS-98TVefTxs7b"><ion-icon
+                    name="logo-tiktok"></ion-icon></a>
         </div>
         <span>|</span>
         <div class="lang-switch" onclick="toggleLanguage()">
             <ion-icon name="language-outline"></ion-icon>
             <span id="langLabel">Français</span>
         </div>
-        <span>|</span>
-        <span><i data-lucide="phone" class="icon-inline"></i> 0671 95 15 00</span>
     </footer>
 
     <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
@@ -1562,9 +1561,9 @@
                 exploreWatches: 'استكشف الساعات', shopPerfumes: 'تسوق العطور',
                 selectBrand: 'اختر العلامة', perfumeName: 'اسم العطر', volume: 'الحجم',
                 createCustom: 'اصنع عطرك', noResults: 'لا توجد نتائج.',
-                shop: 'تسوق', order: 'طلب', language: 'اللغة', saved: 'تم الحفظ',heroTitle1: 'اكتشف عطرك',
-heroTitle2: 'المميز',
-heroDescription: 'عطور فاخرة، نظارات مصممة، وساعات راقية. ارتقِ بحضورك مع الأناقة الخالدة.'
+                shop: 'تسوق', order: 'طلب', language: 'اللغة', saved: 'تم الحفظ', heroTitle1: 'اكتشف عطرك',
+                heroTitle2: 'المميز',
+                heroDescription: 'عطور فاخرة، نظارات مصممة، وساعات راقية. ارتقِ بحضورك مع الأناقة الخالدة.'
             },
             fr: {
                 home: 'Accueil', perfumes: 'Parfums', glasses: 'Lunettes', watches: 'Montres',
@@ -1587,8 +1586,8 @@ heroDescription: 'عطور فاخرة، نظارات مصممة، وساعات �
                 selectBrand: 'Choisir une marque', perfumeName: 'Nom du parfum', volume: 'Volume',
                 createCustom: 'Créer votre parfum', noResults: 'Aucun résultat.',
                 shop: 'Boutique', order: 'Commande', language: 'Langue', saved: 'Enregistré', heroTitle1: 'Découvrez votre',
-heroTitle2: 'parfum signature',
-heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamme. Élevez votre présence avec une élégance intemporelle.'
+                heroTitle2: 'parfum signature',
+                heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamme. Élevez votre présence avec une élégance intemporelle.'
             }
         };
 
@@ -1639,27 +1638,38 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         }
 
         async function loadData() {
-    try {
-        products = await fetchSheetData(PRODUCTS_SHEET_ID, PRODUCTS_SHEET_NAME);
-        categories = await fetchSheetData(CATEGORIES_SHEET_ID, CATEGORIES_SHEET_NAME);
-        branches = await fetchSheetData(BRANCHES_SHEET_ID, BRANCHES_SHEET_NAME);
-        volumePrices = await fetchSheetData(VOLUME_PRICES_SHEET_ID, VOLUME_PRICES_SHEET_NAME);
-        types = await fetchSheetData(TYPES_SHEET_ID, TYPES_SHEET_NAME);
-        // No brandMultipliers fetch; multipliers are inside the types array
-        document.getElementById('loadingSpinner').style.display = 'none';
-        applyTranslations();
-        navigate('home');
-    } catch (error) {
-        console.error('Failed to load sheet data:', error);
-        alert('Could not load store data. Please check your API key and sheet setup.');
-        products = []; categories = []; branches = []; volumePrices = []; types = [];
-        document.getElementById('loadingSpinner').style.display = 'none';
-        navigate('home');
-    }
-}
+            try {
+                products = await fetchSheetData(PRODUCTS_SHEET_ID, PRODUCTS_SHEET_NAME);
+                categories = await fetchSheetData(CATEGORIES_SHEET_ID, CATEGORIES_SHEET_NAME);
+                branches = await fetchSheetData(BRANCHES_SHEET_ID, BRANCHES_SHEET_NAME);
+                volumePrices = await fetchSheetData(VOLUME_PRICES_SHEET_ID, VOLUME_PRICES_SHEET_NAME);
+                types = await fetchSheetData(TYPES_SHEET_ID, TYPES_SHEET_NAME);
+                // No brandMultipliers fetch; multipliers are inside the types array
+                document.getElementById('loadingSpinner').style.display = 'none';
+                applyTranslations();
+                navigate('home');
+            } catch (error) {
+                console.error('Failed to load sheet data:', error);
+                alert('Could not load store data. Please check your API key and sheet setup.');
+                products = []; categories = []; branches = []; volumePrices = []; types = [];
+                document.getElementById('loadingSpinner').style.display = 'none';
+                navigate('home');
+            }
+        }
 
-        function getProductImage(productId, variant = 0) {
-            return `https://picsum.photos/seed/${productId}v${variant}/400/400`;
+        function getProductImage(productOrUrl, variant = 0) {
+            // if a product object is passed, extract the right image link
+            if (typeof productOrUrl === 'object') {
+                const p = productOrUrl;
+                if (variant === 0) return p.image1 || `https://picsum.photos/seed/${p.id}/400/400`;
+                if (variant === 1) return p.image2 || p.image1 || `https://picsum.photos/seed/${p.id}v1/400/400`;
+                if (variant === 2) return p.image3 || p.image1 || `https://picsum.photos/seed/${p.id}v2/400/400`;
+                return p.image1 || `https://picsum.photos/seed/${p.id}/400/400`;
+            }
+            // fallback for calls like getProductImage(productId) – used in cart for non‑custom items
+            const product = products.find(pr => pr.id == productOrUrl);
+            if (product) return getProductImage(product, variant);
+            return `https://picsum.photos/seed/${productOrUrl}/400/400`;
         }
 
         function isTrue(value) {
@@ -1669,7 +1679,7 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
             return false;
         }
 
-        
+
 
         // ═══════════ STATE ═══════════
         const STATE = {
@@ -1730,31 +1740,31 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         }
 
         function productCardHTML(p) {
-    const isLiked = STATE.wishlist.includes(p.id);
-    const stockClass = p.stock > 10 ? 'stock-in' : p.stock > 0 ? 'stock-low' : 'stock-out';
-    const stockText = p.stock > 10 ? t('inStock') : p.stock > 0 ? `${t('onlyLeft')} ${p.stock}` : t('soldOut');
-    const disabledAttr = p.stock == 0 ? 'disabled' : '';
-    const disabledStyle = p.stock == 0 ? 'opacity:0.5;cursor:not-allowed;' : '';
-    const isNew = isTrue(p.isNew);
-    const isBestseller = isTrue(p.bestseller);
-    const badgeHTML = isNew ? '<span class="badge new">جديد</span>' : (isBestseller ? '<span class="badge bestseller">الأكثر مبيعاً</span>' : '');
-    let priceHTML = '';
-    if (p.category === 'perfumes') {
-        const productTypes = types.filter(t => t.perfumeId == p.id);
-        const minMultiplier = productTypes.length ? Math.min(...productTypes.map(t => Number(t.multiplier))) : 1;
-        const minPrice = Math.min(...volumePrices.map(vp => vp.price * minMultiplier));
-        priceHTML = `<span class="price">${t('from')} ${minPrice.toLocaleString()} ${t('da')}</span>`;
-    } else {
-        const displayPrice = p.discountPrice || p.price;
-        const originalPrice = p.discountPrice ? `<span class="discount-price">${Number(p.price).toLocaleString()} ${t('da')}</span>` : '';
-        priceHTML = `<span class="price">${Number(displayPrice).toLocaleString()} ${t('da')}</span> ${originalPrice}`;
-    }
-    return `
+            const isLiked = STATE.wishlist.includes(p.id);
+            const stockClass = p.stock > 10 ? 'stock-in' : p.stock > 0 ? 'stock-low' : 'stock-out';
+            const stockText = p.stock > 10 ? t('inStock') : p.stock > 0 ? `${t('onlyLeft')} ${p.stock}` : t('soldOut');
+            const disabledAttr = p.stock == 0 ? 'disabled' : '';
+            const disabledStyle = p.stock == 0 ? 'opacity:0.5;cursor:not-allowed;' : '';
+            const isNew = isTrue(p.isNew);
+            const isBestseller = isTrue(p.bestseller);
+            const badgeHTML = isNew ? '<span class="badge new">جديد</span>' : (isBestseller ? '<span class="badge bestseller">الأكثر مبيعاً</span>' : '');
+            let priceHTML = '';
+            if (p.category === 'perfumes') {
+                const productTypes = types.filter(t => t.perfumeId == p.id);
+                const minMultiplier = productTypes.length ? Math.min(...productTypes.map(t => Number(t.multiplier))) : 1;
+                const minPrice = Math.min(...volumePrices.map(vp => vp.price * minMultiplier));
+                priceHTML = `<span class="price">${t('from')} ${minPrice.toLocaleString()} ${t('da')}</span>`;
+            } else {
+                const displayPrice = p.discountPrice || p.price;
+                const originalPrice = p.discountPrice ? `<span class="discount-price">${Number(p.price).toLocaleString()} ${t('da')}</span>` : '';
+                priceHTML = `<span class="price">${Number(displayPrice).toLocaleString()} ${t('da')}</span> ${originalPrice}`;
+            }
+            return `
     <div class="product-card" data-product-id="${p.id}" onclick="navigate('product-detail','${p.id}')">
       <div class="img-wrap">
-        <img src="${getProductImage(p.photos?p.photos:p.id)}" alt="${p.name}" loading="lazy">
+        <img src="${getProductImage(p)}" alt="${p.name}" loading="lazy">
         ${badgeHTML}
-        <span class="wishlist-icon ${isLiked?'liked':''}" onclick="event.stopPropagation();toggleWishlist(${p.id})">
+        <span class="wishlist-icon ${isLiked ? 'liked' : ''}" onclick="event.stopPropagation();toggleWishlist(${p.id})">
           <i data-lucide="heart"></i>
         </span>
       </div>
@@ -1768,19 +1778,27 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         </button>
       </div>
     </div>`;
-}
+        }
 
         function renderHome() {
             const featured = products.filter(p => isTrue(p.featured) && String(p.status).toLowerCase() === 'active').slice(0, 6);
             document.getElementById('featuredProducts').innerHTML = featured.length ? featured.map(p => productCardHTML(p)).join('') : `<p class="text-center" style="grid-column: 1/-1; color: var(--text-light);">${t('noFeatured')}</p>`;
-            document.getElementById('branchesGrid').innerHTML = branches.filter(b => String(b.status).toLowerCase() === 'active').map(b => `
-            <div class="branch-card">
-              <i data-lucide="map-pin" class="branch-icon icon-lg"></i>
-              <h4>${b.name}</h4>
-              <p>${b.address}</p>
-              <p style="font-size:0.78rem;"><i data-lucide="phone" class="icon-inline"></i> ${b.phone}</p>
-              <p style="font-size:0.73rem;color:var(--text-light);"><i data-lucide="clock" class="icon-inline"></i> ${b.workHours}</p>
-            </div>`).join('');
+            document.getElementById('branchesGrid').innerHTML = branches.filter(b => String(b.status).toLowerCase() === 'active').map(b => {
+                const cardContent = `
+        <i data-lucide="map-pin" class="branch-icon icon-lg"></i>
+        <h4>${b.name}</h4>
+        <p>${b.address}</p>
+        <p style="font-size:0.78rem;"><i data-lucide="phone" class="icon-inline"></i> ${b.phone}</p>
+        <p style="font-size:0.73rem;color:var(--text-light);"><i data-lucide="clock" class="icon-inline"></i> ${b.workHours}</p>
+    `;
+                if (b.map && b.map.trim() !== '') {
+                    return `<a href="${b.map}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
+                  <div class="branch-card">${cardContent}</div>
+                </a>`;
+                } else {
+                    return `<div class="branch-card">${cardContent}</div>`;
+                }
+            }).join('');
             lucide.createIcons();
         }
 
@@ -1814,43 +1832,43 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         }
 
         function filterProducts(category) {
-    const searchTerm = (document.getElementById('searchInput-' + category)?.value || '').toLowerCase();
-    const sortVal = document.getElementById('sortSelect-' + category)?.value || 'default';
-    const stockFilter = document.getElementById('stockFilter-' + category)?.value || 'all';
-    let filtered = products.filter(p => p.category === category && String(p.status).toLowerCase() === 'active');
-    if (searchTerm) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchTerm) || p.description.toLowerCase().includes(searchTerm));
-    if (stockFilter === 'in-stock') filtered = filtered.filter(p => p.stock > 0);
-    if (sortVal === 'price-asc') {
-        filtered.sort((a,b) => {
-            const priceA = a.category === 'perfumes'
-                ? Math.min(...volumePrices.map(vp => vp.price * (types.filter(t => t.perfumeId == a.id).length ? Math.min(...types.filter(t => t.perfumeId == a.id).map(t => Number(t.multiplier))) : 1)))
-                : (Number(a.discountPrice)||Number(a.price));
-            const priceB = b.category === 'perfumes'
-                ? Math.min(...volumePrices.map(vp => vp.price * (types.filter(t => t.perfumeId == b.id).length ? Math.min(...types.filter(t => t.perfumeId == b.id).map(t => Number(t.multiplier))) : 1)))
-                : (Number(b.discountPrice)||Number(b.price));
-            return priceA - priceB;
-        });
-    }
-    if (sortVal === 'price-desc') {
-        filtered.sort((a,b) => {
-            const priceA = a.category === 'perfumes'
-                ? Math.min(...volumePrices.map(vp => vp.price * (types.filter(t => t.perfumeId == a.id).length ? Math.min(...types.filter(t => t.perfumeId == a.id).map(t => Number(t.multiplier))) : 1)))
-                : (Number(a.discountPrice)||Number(a.price));
-            const priceB = b.category === 'perfumes'
-                ? Math.min(...volumePrices.map(vp => vp.price * (types.filter(t => t.perfumeId == b.id).length ? Math.min(...types.filter(t => t.perfumeId == b.id).map(t => Number(t.multiplier))) : 1)))
-                : (Number(b.discountPrice)||Number(b.price));
-            return priceB - priceA;
-        });
-    }
-    if (sortVal === 'name-asc') filtered.sort((a,b) => a.name.localeCompare(b.name));
-    if (sortVal === 'rating-desc') filtered.sort((a,b) => Number(b.rating) - Number(a.rating));
-    if (sortVal === 'newest') filtered.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
-    const grid = document.getElementById('productGrid-' + category);
-    const noRes = document.getElementById('noResults-' + category);
-    if (grid) grid.innerHTML = filtered.map(p => productCardHTML(p)).join('');
-    if (noRes) noRes.style.display = filtered.length === 0 ? 'block' : 'none';
-    lucide.createIcons();
-}
+            const searchTerm = (document.getElementById('searchInput-' + category)?.value || '').toLowerCase();
+            const sortVal = document.getElementById('sortSelect-' + category)?.value || 'default';
+            const stockFilter = document.getElementById('stockFilter-' + category)?.value || 'all';
+            let filtered = products.filter(p => p.category === category && String(p.status).toLowerCase() === 'active');
+            if (searchTerm) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchTerm) || p.description.toLowerCase().includes(searchTerm));
+            if (stockFilter === 'in-stock') filtered = filtered.filter(p => p.stock > 0);
+            if (sortVal === 'price-asc') {
+                filtered.sort((a, b) => {
+                    const priceA = a.category === 'perfumes'
+                        ? Math.min(...volumePrices.map(vp => vp.price * (types.filter(t => t.perfumeId == a.id).length ? Math.min(...types.filter(t => t.perfumeId == a.id).map(t => Number(t.multiplier))) : 1)))
+                        : (Number(a.discountPrice) || Number(a.price));
+                    const priceB = b.category === 'perfumes'
+                        ? Math.min(...volumePrices.map(vp => vp.price * (types.filter(t => t.perfumeId == b.id).length ? Math.min(...types.filter(t => t.perfumeId == b.id).map(t => Number(t.multiplier))) : 1)))
+                        : (Number(b.discountPrice) || Number(b.price));
+                    return priceA - priceB;
+                });
+            }
+            if (sortVal === 'price-desc') {
+                filtered.sort((a, b) => {
+                    const priceA = a.category === 'perfumes'
+                        ? Math.min(...volumePrices.map(vp => vp.price * (types.filter(t => t.perfumeId == a.id).length ? Math.min(...types.filter(t => t.perfumeId == a.id).map(t => Number(t.multiplier))) : 1)))
+                        : (Number(a.discountPrice) || Number(a.price));
+                    const priceB = b.category === 'perfumes'
+                        ? Math.min(...volumePrices.map(vp => vp.price * (types.filter(t => t.perfumeId == b.id).length ? Math.min(...types.filter(t => t.perfumeId == b.id).map(t => Number(t.multiplier))) : 1)))
+                        : (Number(b.discountPrice) || Number(b.price));
+                    return priceB - priceA;
+                });
+            }
+            if (sortVal === 'name-asc') filtered.sort((a, b) => a.name.localeCompare(b.name));
+            if (sortVal === 'rating-desc') filtered.sort((a, b) => Number(b.rating) - Number(a.rating));
+            if (sortVal === 'newest') filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            const grid = document.getElementById('productGrid-' + category);
+            const noRes = document.getElementById('noResults-' + category);
+            if (grid) grid.innerHTML = filtered.map(p => productCardHTML(p)).join('');
+            if (noRes) noRes.style.display = filtered.length === 0 ? 'block' : 'none';
+            lucide.createIcons();
+        }
 
         function changeMainImage(thumbnailElement, newSrc) {
             const container = thumbnailElement.closest('.product-detail-gallery');
@@ -1863,34 +1881,34 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         }
 
         function renderProductDetail(productId) {
-    const p = products.find(pr => pr.id == productId);
-    if (!p) { navigate('home'); return; }
-    const pageEl = document.getElementById('page-product-detail');
-    const isLiked = STATE.wishlist.includes(p.id);
-    const stockClass = p.stock > 10 ? 'stock-in' : p.stock > 0 ? 'stock-low' : 'stock-out';
-    const stockText = p.stock > 10 ? t('inStock') : p.stock > 0 ? `${t('onlyLeft')} ${p.stock}` : t('soldOut');
-    const isPerfume = p.category === 'perfumes';
-    const mainPhoto = p.photos || p.id;
-    const mainImgSrc = getProductImage(mainPhoto, 0);
+            const p = products.find(pr => pr.id == productId);
+            if (!p) { navigate('home'); return; }
+            const pageEl = document.getElementById('page-product-detail');
+            const isLiked = STATE.wishlist.includes(p.id);
+            const stockClass = p.stock > 10 ? 'stock-in' : p.stock > 0 ? 'stock-low' : 'stock-out';
+            const stockText = p.stock > 10 ? t('inStock') : p.stock > 0 ? `${t('onlyLeft')} ${p.stock}` : t('soldOut');
+            const isPerfume = p.category === 'perfumes';
+            const mainPhoto = p.photos || p.id;
+            const mainImgSrc = getProductImage(p, 0);
 
-    let volumeSelectorHTML = '';
-    let typeSelectorHTML = '';
+            let volumeSelectorHTML = '';
+            let typeSelectorHTML = '';
 
-    if (isPerfume) {
-        const productTypes = types.filter(t => t.perfumeId == productId);
-        const firstTypeMultiplier = productTypes.length ? Number(productTypes[0].multiplier) : 1;
+            if (isPerfume) {
+                const productTypes = types.filter(t => t.perfumeId == productId);
+                const firstTypeMultiplier = productTypes.length ? Number(productTypes[0].multiplier) : 1;
 
-        // Store initial multiplier
-        window.currentMultiplier = firstTypeMultiplier;
-        window.selectedVolume = volumePrices[volumePrices.length - 1].volume;
-        window.selectedType = productTypes.length ? productTypes[0].typeName : null;
-        window.currentPerfumeBasePrice = volumePrices[volumePrices.length - 1].price * firstTypeMultiplier;
+                // Store initial multiplier
+                window.currentMultiplier = firstTypeMultiplier;
+                window.selectedVolume = volumePrices[volumePrices.length - 1].volume;
+                window.selectedType = productTypes.length ? productTypes[0].typeName : null;
+                window.currentPerfumeBasePrice = volumePrices[volumePrices.length - 1].price * firstTypeMultiplier;
 
-        const options = volumePrices.map(vp =>
-            `<option value="${vp.volume}">${vp.volume}</option>`
-        ).join('');
+                const options = volumePrices.map(vp =>
+                    `<option value="${vp.volume}">${vp.volume}</option>`
+                ).join('');
 
-        volumeSelectorHTML = `
+                volumeSelectorHTML = `
         <div class="form-group" style="margin-top:12px;">
             <label style="font-weight:600;font-size:0.82rem;">${t('chooseVolume')}</label>
             <select id="volumeSelect" onchange="updatePerfumePrice()" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.9rem;">
@@ -1899,37 +1917,37 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         </div>
         <div style="font-size:1.5rem;font-weight:700;margin-top:10px;" id="perfumePriceDisplay">${Number(volumePrices[volumePrices.length - 1].price * firstTypeMultiplier).toLocaleString()} ${t('da')}</div>`;
 
-        if (productTypes.length > 1) {
-            const typeChips = productTypes.map(t =>
-                `<div class="type-chip ${t.typeName === window.selectedType ? 'selected' : ''}" 
+                if (productTypes.length > 1) {
+                    const typeChips = productTypes.map(t =>
+                        `<div class="type-chip ${t.typeName === window.selectedType ? 'selected' : ''}" 
                       onclick="selectType(this, '${t.typeName}', ${t.multiplier})">${t.typeName}</div>`
-            ).join('');
-            typeSelectorHTML = `
+                    ).join('');
+                    typeSelectorHTML = `
             <div class="form-group" style="margin-top:12px;">
                 <label style="font-weight:600;">${t('selectType')}</label>
                 <div class="types-scroller" id="typesScroller">${typeChips}</div>
             </div>`;
-        }
-    }
+                }
+            }
 
-    const displayPrice = isPerfume ? '' : `<div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:1.5rem;font-weight:700;">${Number(p.discountPrice||p.price).toLocaleString()} ${t('da')}</span>
-      ${p.discountPrice?`<span style="text-decoration:line-through;color:var(--text-light);">${Number(p.price).toLocaleString()} ${t('da')}</span>`:''}
+            const displayPrice = isPerfume ? '' : `<div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.5rem;font-weight:700;">${Number(p.discountPrice || p.price).toLocaleString()} ${t('da')}</span>
+      ${p.discountPrice ? `<span style="text-decoration:line-through;color:var(--text-light);">${Number(p.price).toLocaleString()} ${t('da')}</span>` : ''}
     </div>`;
 
-    pageEl.innerHTML = `
+            pageEl.innerHTML = `
     <div style="display:flex;gap:28px;flex-wrap:wrap;padding:18px 0;">
       <div class="product-detail-gallery" style="flex:1;min-width:270px;display:flex;flex-direction:column;gap:10px;align-items:center;">
         <div style="width:100%;max-width:380px;aspect-ratio:1;background:#fafaf8;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow);">
           <img id="mainProductImage" src="${mainImgSrc}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;">
         </div>
         <div style="display:flex;gap:6px;">
-          ${[0,1,2].map(i => {
-              const thumbSrc = getProductImage(mainPhoto, i);
-              const isFirst = i === 0;
-              return `<img src="${thumbSrc}" class="thumb-img" onclick="changeMainImage(this, '${thumbSrc}')" 
-                style="width:48px;height:48px;border-radius:var(--radius-sm);object-fit:cover;cursor:pointer;border:2px solid ${isFirst ? 'var(--accent)' : 'transparent'};">`;
-          }).join('')}
+          ${[0, 1, 2].map(i => {
+                const thumbSrc = getProductImage(p, i);
+                const isFirst = i === 0;
+                return `<img src="${thumbSrc}" class="thumb-img" onclick="changeMainImage(this, '${thumbSrc}')" 
+        style="width:48px;height:48px;border-radius:var(--radius-sm);object-fit:cover;cursor:pointer;border:2px solid ${isFirst ? 'var(--accent)' : 'transparent'};">`;
+            }).join('')}
         </div>
       </div>
       <div style="flex:1;min-width:270px;display:flex;flex-direction:column;gap:12px;">
@@ -1947,7 +1965,7 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
           <button class="btn btn-outline btn-xs" type="button" onclick="changeDetailQty(1)">+</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" ${p.stock==0?'disabled':''} onclick="addToCartFromDetail(${p.id}, ${isPerfume})">
+          <button class="btn btn-primary" ${p.stock == 0 ? 'disabled' : ''} onclick="addToCartFromDetail(${p.id}, ${isPerfume})">
             <i data-lucide="shopping-cart" class="icon-inline"></i> ${t('addToCart')}
           </button>
           <button class="btn btn-outline" onclick="toggleWishlist(${p.id});renderProductDetail(${p.id});">
@@ -1956,33 +1974,33 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         </div>
       </div>
     </div>`;
-    const volSelect = document.getElementById('volumeSelect');
-    if (volSelect) volSelect.value = window.selectedVolume;
-    updatePerfumePrice();   // ensures price display matches the selected volume
-    lucide.createIcons();
-}
+            const volSelect = document.getElementById('volumeSelect');
+            if (volSelect) volSelect.value = window.selectedVolume;
+            updatePerfumePrice();   // ensures price display matches the selected volume
+            lucide.createIcons();
+        }
 
         function selectType(chip, typeName, multiplier) {
-    const allChips = document.querySelectorAll('.type-chip');
-    allChips.forEach(c => c.classList.remove('selected'));
-    chip.classList.add('selected');
-    window.selectedType = typeName;
-    window.currentMultiplier = Number(multiplier);
-    updatePerfumePrice();   // recalculate price immediately
-}
+            const allChips = document.querySelectorAll('.type-chip');
+            allChips.forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            window.selectedType = typeName;
+            window.currentMultiplier = Number(multiplier);
+            updatePerfumePrice();   // recalculate price immediately
+        }
 
         function updatePerfumePrice() {
-    const select = document.getElementById('volumeSelect');
-    if (!select) return;
-    const selected = volumePrices.find(vp => vp.volume === select.value);
-    if (!selected) return;
-    const multiplier = window.currentMultiplier || 1;
-    const total = selected.price * multiplier;
-    window.currentPerfumeBasePrice = total;
-    window.selectedVolume = selected.volume;
-    const priceDisplay = document.getElementById('perfumePriceDisplay');
-    if (priceDisplay) priceDisplay.textContent = `${Number(total).toLocaleString()} ${t('da')}`;
-}
+            const select = document.getElementById('volumeSelect');
+            if (!select) return;
+            const selected = volumePrices.find(vp => vp.volume === select.value);
+            if (!selected) return;
+            const multiplier = window.currentMultiplier || 1;
+            const total = selected.price * multiplier;
+            window.currentPerfumeBasePrice = total;
+            window.selectedVolume = selected.volume;
+            const priceDisplay = document.getElementById('perfumePriceDisplay');
+            if (priceDisplay) priceDisplay.textContent = `${Number(total).toLocaleString()} ${t('da')}`;
+        }
 
         function changeDetailQty(delta) {
             const el = document.getElementById('detailQty');
@@ -1994,30 +2012,30 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
         }
 
         function addToCartFromDetail(productId, isPerfume) {
-    const qty = parseInt(document.getElementById('detailQty').textContent) || 1;
-    if (isPerfume) {
-        if (!window.selectedVolume) { showToast(t('chooseVolume')); return; }
-        const price = window.currentPerfumeBasePrice; // already uses current multiplier
-        const volume = window.selectedVolume;
-        const p = products.find(pr => pr.id == productId);
-        let typeName = window.selectedType || '';
-        if (typeName) typeName = ' - ' + typeName;
-        const customProduct = {
-            id: productId + '_' + volume + '_' + (typeName ? encodeURIComponent(typeName) : ''),
-            name: `${p.name} - ${volume}${typeName}`,
-            price: price,
-            volume: volume,
-            type: window.selectedType,
-            image: getProductImage(p.photos ? p.photos : p.id),
-            category: p.category,
-            stock: p.stock,
-            originalProductId: productId
-        };
-        addToCart(customProduct, qty, true);
-    } else {
-        addToCart(productId, qty);
-    }
-}
+            const qty = parseInt(document.getElementById('detailQty').textContent) || 1;
+            if (isPerfume) {
+                if (!window.selectedVolume) { showToast(t('chooseVolume')); return; }
+                const price = window.currentPerfumeBasePrice; // already uses current multiplier
+                const volume = window.selectedVolume;
+                const p = products.find(pr => pr.id == productId);
+                let typeName = window.selectedType || '';
+                if (typeName) typeName = ' - ' + typeName;
+                const customProduct = {
+                    id: productId + '_' + volume + '_' + (typeName ? encodeURIComponent(typeName) : ''),
+                    name: `${p.name} - ${volume}${typeName}`,
+                    price: price,
+                    volume: volume,
+                    type: window.selectedType,
+                    image: getProductImage(p, 0),
+                    category: p.category,
+                    stock: p.stock,
+                    originalProductId: productId
+                };
+                addToCart(customProduct, qty, true);
+            } else {
+                addToCart(productId, qty);
+            }
+        }
 
         function addToCart(productIdOrCustomObj, qtyOrUndefined, isCustom = false) {
             if (isCustom) {
@@ -2107,7 +2125,7 @@ heroDescription: 'Parfums de luxe, lunettes de créateur et montres haut de gamm
                     const dp = p.discountPrice || p.price;
                     return `
                     <div class="cart-item">
-                      <div class="ci-img"><img src="${getProductImage(p.photos ? p.photos : p.id)}" alt="${p.name}"></div>
+                      <div class="ci-img"><img src="${getProductImage(p)}" alt="${p.name}"></div>
                       <div class="ci-info">
                         <div class="ci-name">${p.name}</div>
                         <div class="ci-price">${Number(dp).toLocaleString()} ${t('da')} × ${item.qty}</div>
