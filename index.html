@@ -1545,8 +1545,8 @@
                 home: 'الرئيسية', perfumes: 'عطور', glasses: 'نظارات', watches: 'ساعات',
                 wishlist: 'المفضلة', cart: 'السلة', checkout: 'إتمام الشراء', admin: 'الإدارة',
                 shopByCategory: 'تسوق حسب الفئة', featuredProducts: 'منتجات مميزة',
-                ourStores: 'متاجرنا', exploreCollection: 'تصفح مجموعتنا',
-                addToCart: 'اطلع على التفاصيل', soldOut: 'نفذت الكمية', inStock: 'متوفر',
+                ourStores: 'متاجرنا', exploreCollection: 'تصفح مجموعتنا', seeDetails: 'اطلع على التفاصيل',
+                addToCart: 'أضف إلى السلة', soldOut: 'نفذت الكمية', inStock: 'متوفر',
                 onlyLeft: 'متبقي', noFeatured: 'لا توجد منتجات مميزة بعد.', from: 'من',
                 da: 'د.ج', chooseVolume: 'اختر الحجم', selectType: 'النوع', qty: 'الكمية',
                 fullName: 'الاسم الكامل', phone: 'رقم الهاتف', deliveryMethod: 'طريقة التوصيل',
@@ -1569,8 +1569,8 @@
                 home: 'Accueil', perfumes: 'Parfums', glasses: 'Lunettes', watches: 'Montres',
                 wishlist: 'Favoris', cart: 'Panier', checkout: 'Commander', admin: 'Admin',
                 shopByCategory: 'Acheter par catégorie', featuredProducts: 'Produits en vedette',
-                ourStores: 'Nos boutiques', exploreCollection: 'Découvrez notre collection',
-                addToCart: 'Voir les détails', soldOut: 'Épuisé', inStock: 'En stock',
+                ourStores: 'Nos boutiques', exploreCollection: 'Découvrez notre collection', seeDetails: 'Voir les détails',
+                addToCart: 'Ajouter au panier', soldOut: 'Épuisé', inStock: 'En stock',
                 onlyLeft: 'Seulement', noFeatured: 'Aucun produit en vedette.', from: 'À partir de',
                 da: 'DA', chooseVolume: 'Choisir le volume', selectType: 'Type', qty: 'Qté',
                 fullName: 'Nom complet', phone: 'Téléphone', deliveryMethod: 'Méthode de livraison',
@@ -1774,7 +1774,7 @@
         <div class="price-row">${priceHTML}</div>
         <span class="stock ${stockClass}">${stockText}</span>
         <button class="btn btn-accent btn-sm add-cart-btn" ${disabledAttr} style="${disabledStyle}" onclick="navigate('product-detail','${p.id}')">
-          ${p.stock == 0 ? t('soldOut') : t('addToCart')}
+          ${p.stock == 0 ? t('soldOut') : t('seeDetails')}
         </button>
       </div>
     </div>`;
