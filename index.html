@@ -1971,7 +1971,7 @@
                 </div>
                 <div style="font-size:1.5rem;font-weight:700;margin-top:10px;" id="perfumePriceDisplay">${Number(volumePrices[volumePrices.length - 1].price * firstTypeMultiplier).toLocaleString()} ${t('da')}</div>`;
 
-                if (productTypes.length > 1) {
+                if (productTypes.length > 0) {
                     const typeBoxes = productTypes.map(t => `<div class="type-box ${t.TypeName === window.selectedType ? 'selected' : ''}" onclick="selectType(this, '${t.TypeName}', ${t.multiplier})">${t.TypeName}</div>`).join('');
                     typeSelectorHTML = `
                     <div class="form-group" style="margin-top:12px;">
